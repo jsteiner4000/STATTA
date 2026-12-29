@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STATTA – Fills aus deinem eigenen Beat</title>
+<meta name="description" content="Stutter-Plugin, das auf Knopfdruck Fills aus deinem eigenen Beat baut. VST3 und eigenes Programm für Windows. Hier auf der Seite würfeln.">
+<meta property="og:title" content="STATTA – Fills aus deinem eigenen Beat">
+<meta property="og:description" content="Würfeln, hören, fertig. VST3 und eigenes Programm für Windows.">
+<meta property="og:image" content="https://jsteiner4000.github.io/STATTA/material/vorschau.jpg">
+<meta name="theme-color" content="#15181b">
+<link rel="icon" href="material/icon.png">
+<link rel="preload" as="image" href="material/taste.webp">
+<link rel="preload" as="image" href="material/wurf5.webp">
+<style>
+:root{--grund:#15181b;--tief:#0c0e10;--kante:#31363b;--schrift:#eef0f2;--leise:#a7adb4;--rot:#ff3b46;--din:Bahnschrift,"DIN Alternate","Barlow","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{background:var(--grund);color:var(--schrift);font:400 1.125rem/1.5 var(--din);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:6px}
+.rahmen{width:min(1320px,100% - 2.5rem);margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+/* ---- name, screen, key */
+.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-top:1.1rem}
+h1{font-size:clamp(3.1rem,min(13.6vw,18vh),12.4rem);line-height:.84;font-weight:700;letter-spacing:-.025em;white-space:nowrap;margin-left:-.03em;display:flex;gap:.13em}
+h1 i{font-style:normal;opacity:.2}h1 i+i{opacity:.45}
+nav{display:flex;flex-direction:column;align-items:flex-end;font-size:1rem;white-space:nowrap}
+nav a,footer a{text-decoration:none;color:var(--leise);padding:.55rem 0}
+nav a:hover,footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:.3em}
+.schirm{position:relative;margin-top:clamp(1rem,2.2vw,1.8rem);border-radius:14px;background:#050607;box-shadow:inset 0 0 0 1px var(--kante),inset 0 14px 40px #000;padding:.85rem 1.1rem 1rem}
+.zeile{display:flex;justify-content:space-between;gap:1rem;font-size:1.05rem;min-height:1.6em}
+.zeile b{font-weight:600}.zeile span{color:var(--leise);text-align:right}
+canvas{display:block;width:100%;height:clamp(110px,min(15vw,17vh),190px);margin:.35rem 0 .5rem}
+.spur{display:flex;gap:.35rem;height:1.75rem}
+.spur i{font-style:normal;font-weight:600;font-size:.95rem;line-height:1.75rem;border-radius:4px;color:#06080a;padding-inline:.6rem;flex:1;white-space:nowrap}
+.unten{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem clamp(2rem,6vw,6rem);align-items:center;padding-block:clamp(1.2rem,2.4vw,2rem) clamp(3rem,6vw,5rem)}
+.satz{font-size:clamp(1.7rem,3.3vw,2.9rem);line-height:1.12;font-weight:600;letter-spacing:-.01em;max-width:19ch;text-wrap:balance}
+.klein{color:var(--leise);margin-top:.9rem;max-width:46ch}
+.holen{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.4rem;margin-top:1.6rem}
+.holen span{color:var(--leise);font-size:1rem;line-height:1.35}
+.laden{display:inline-flex;align-items:center;gap:.8rem;background:#eef0f2;color:#0d0f11;text-decoration:none;font-weight:700;font-size:1.3rem;min-height:60px;padding:.6rem 1.5rem;border-radius:10px;transition:background-color .15s}
+.laden:hover{background:#fff}
+.laden svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.stopp{min-height:48px;padding:.4rem 1rem;border-radius:10px;box-shadow:inset 0 0 0 1px #59616a;font-weight:600;margin-top:1rem}
+.stopp:hover{background:#23282d}
+.stopp[hidden]{display:block;visibility:hidden}
+/* the key is the plugin's own plate; the die sits where it sits there */
+.wuerfel{position:relative;width:clamp(290px,min(31vw,40vh),430px);aspect-ratio:644/600;padding:0;display:block;border-radius:15%;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.wuerfel::before{content:"";position:absolute;inset:0;background:url(material/taste.webp) center/100% 100%;border-radius:13%}
+.wuerfel .bild{position:absolute;left:11.8%;top:7.33%;width:77.64%;height:66.67%;background-repeat:no-repeat;background-size:1400% 100%;background-position:100% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent),linear-gradient(transparent,#000 6% 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent),linear-gradient(transparent,#000 6% 92%,transparent);mask-composite:intersect}
+.wuerfel strong{position:absolute;inset:auto 0 11.5%;text-align:center;color:#fff;font-size:clamp(1.9rem,3vw,2.75rem);line-height:1;letter-spacing:.02em}
+.wuerfel,.wuerfel *{transition:filter .15s,transform .09s}
+.wuerfel:hover{filter:brightness(1.07)}
+.wuerfel:active{transform:scale(.982);filter:brightness(.93)}
+
+/* ---- what it does */
+.platte{background:var(--tief);border-block:1px solid var(--kante);padding-block:clamp(3rem,7vw,6.5rem)}
+h2{font-size:clamp(2.2rem,5vw,4.2rem);line-height:1;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+.arten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem clamp(1.2rem,3vw,2.8rem);margin:clamp(1.8rem,4vw,3rem) 0 clamp(2.5rem,5vw,4.5rem)}
+.arten h3{font-size:1.45rem;font-weight:700;line-height:1.1;padding-top:.9rem;border-top:6px solid var(--f)}
+.arten p{color:#c9ced3;margin-top:.45rem}
+.platte img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 40px 80px -30px #000}
+.werte{display:flex;flex-wrap:wrap;gap:.4rem 2.4rem;margin-top:1.6rem;color:#c9ced3}
+.werte b{color:#fff;font-weight:700}
+
+.ende{padding-block:clamp(3.5rem,8vw,7rem)}
+.ende ol{padding:0;list-style:none;counter-reset:s;display:grid;gap:.9rem;margin:1.8rem 0 2.2rem;max-width:62ch}
+.ende li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;color:#c9ced3}
+.ende li::before{content:counter(s);font-weight:700;color:var(--rot)}
+.ende b{font-weight:600;color:#fff}
+footer{border-top:1px solid var(--kante);padding-block:1.6rem 2.6rem;color:var(--leise);font-size:1rem;display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between}
+footer p{max-width:70ch}
+
+@media (max-width:900px){
+ .kopf{flex-direction:column-reverse;gap:0}
+ nav{flex-direction:row;justify-content:space-between;align-self:stretch}
+ h1{font-size:15.4vw}
+ .arten{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+ .unten{grid-template-columns:1fr;gap:1.2rem}
+ .druck{order:-1;display:grid;justify-items:center}
+ .laden{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="rahmen">
+ <header class="kopf">
+  <h1 aria-label="STATTA" id="name"><i aria-hidden="true">ST</i><i aria-hidden="true">ST</i><span aria-hidden="true">STATTA</span></h1>
+  <nav><a href="https://github.com/jsteiner4000/STATTA">GitHub</a><a href="https://jsteiner4000.github.io/HENKER/">HENKER, der Verzerrer</a></nav>
+ </header>
+ <main>
+  <div class="schirm">
+   <div class="zeile"><b id="titel" aria-live="polite"></b><span id="lage">So klingt der letzte Takt</span></div>
+   <canvas id="welle" role="img" aria-label="Wellenform des letzten Takts mit dem gewürfelten Fill"></canvas>
+   <div class="spur" id="spur"></div>
+  </div>
+  <div class="unten">
+   <div>
+    <p class="satz">Fills aus deinem eigenen Beat. Auf Knopfdruck.</p>
+    <p class="klein">STATTA hört mit, zerhackt, was gerade läuft, und setzt den Fill genau ans Ende der Phrase. Drück den Würfel: Jeder Fill hier kommt aus dem echten Plugin.</p>
+    <div class="holen"><a class="laden" href="https://github.com/jsteiner4000/STATTA/raw/main/STATTA%20Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Für Windows laden</a><span>Kostenlos, 18 MB<br>VST3 und eigenes Programm</span></div>
+   </div>
+   <div class="druck">
+    <button class="wuerfel" id="wuerfel" type="button" aria-label="Würfeln und anhören"><span class="bild" id="bild"></span><strong aria-hidden="true">WÜRFELN</strong></button>
+    <button class="stopp" id="stopp" type="button" hidden>Stopp</button>
+   </div>
+  </div>
+ </main>
+</div>
+
+<section class="platte">
+ <div class="rahmen">
+  <h2>Ein Sound, tausend Fills.</h2>
+  <div class="arten">
+   <div style="--f:#ff4f5b"><h3>Würfeln</h3><p>Jeder Druck ein neuer Fill. War der vorige besser, holst du ihn zurück.</p></div>
+   <div style="--f:#ffd23a"><h3>Selbst malen</h3><p>Taste wählen, in die Wellenform malen: Roll, Reverse, Gate, Pitch, Tape, Filter, Crush, Swell.</p></div>
+   <div style="--f:#33c27a"><h3>Extras drauf</h3><p>Riser, Snare, Crash, Impact, Downer, Zap, Glitch und Sirene kommen passend dazu.</p></div>
+   <div style="--f:#39d9e0"><h3>Rausziehen</h3><p>Den fertigen Fill als WAV direkt in die Playlist ziehen. Oder live halten.</p></div>
+  </div>
+  <img src="material/plugin.webp" srcset="material/plugin-klein.webp 960w, material/plugin.webp 1920w" sizes="(max-width:1360px) 94vw, 1320px" width="1920" height="1239" loading="lazy" alt="Die Oberfläche von STATTA: Wellenform mit farbigen Fill-Stücken, sechzehn Tasten, drei Regler und der rote Würfel">
+  <p class="werte"><span><b>59</b> Vorlagen</span><span>Fill alle <b>4, 8 oder 16</b> Takte</span><span><b>1 Schlag, 2 Schläge oder 1 Takt</b> lang</span></p>
+ </div>
+</section>
+
+<section class="ende rahmen">
+ <h2>In einer Minute drin.</h2>
+ <ol>
+  <li><span>FL Studio schließen und <b>STATTA Setup.exe</b> starten.</span></li>
+  <li><span>Windows warnt, weil das Setup nicht signiert ist: <b>Weitere Informationen</b>, dann <b>Trotzdem ausführen</b>.</span></li>
+  <li><span>In FL Studio: <b>Options &gt; Manage plugins &gt; Find installed plugins</b>. Danach STATTA auf den Drum-Bus legen.</span></li>
+ </ol>
+ <div class="holen"><a class="laden" href="https://github.com/jsteiner4000/STATTA/raw/main/STATTA%20Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Für Windows laden</a><span>Windows 10 und 11, 64 Bit</span></div>
+</section>
+
+<footer class="rahmen"><p>Alle Rechte vorbehalten, kein Open Source. Gebaut mit JUCE. VST ist eine eingetragene Marke der Steinberg Media Technologies GmbH.</p><a href="https://github.com/jsteiner4000/STATTA#fremde-bausteine">Lizenztexte</a></footer>
+
+<script>
+const DATA = {"beat":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTVJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaahKRYoVprYJ6UoGKfXGphiYmclJ5gnGBkYpGSm5WbkpZyl15wYJSUmZSXXpRdYGB/gJmWmJSWcJRdb16FcMhywGmtQac5ej6TfKt/r1CsUG5QdlmpiKaGpVabVW5am4yjkKFzoGZ7W3Bfa2ailqGPnl6PXmdifXyfgqqDvFKZS4JnnIKwh7eRpVKRUXBpiIGckZ+Gm1yFY318lY2TjZmHmVqKW2Vel5GYhZtehVxqa5aQl4mSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck51fml+SkZxmm2BmYJuWnGqbYGdhlpeciKVanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FasxwxmmuQag7f0KUga6BslGrTXJQe1aniKaHp1SbVm5Ym4ujkKJyn2V6Wm9ebGahlaGPnV+PXmdhfHyfiqiNpFyUXmlgmZWblpuTml+UX2lpiIeZlpmFl2OFYoGBkJCTkpSLk16LXWBglpWXipVeil9qapWSlYuS","fills":[{"name":"Phrasenende","kinds":"bbbbbbbbxxxxrrrr","extras":["RISER"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTXMxs0WyySLRAjESWd76EtFmoSH5Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFfbmibj6COnWKNYWxje3uRYcJvyW+sUKxJik2TeLaDrV6jT35ZhlydgqKEolqVXHhclIeaiJ1ymml7Y3NjcWuYjZyMmWWMZW9ne3uQXcxu0W2yRrJBikOXd72FsVmoSIBTh1ekg6aEqVObVXhWlYmeiaJunmV6XnBdb2mcjqKMnGGMYG5ifn6SYsVxyHCqVLJLjkqUd7SBr12jT39YhV+cg6KFoliZWXhdkoWbhaBwnmh9X3VecmuYip6Gm2SLYXFlfXuUW8pr0Wm4RbA9kkCQdsGCtlWrQYFShVSmhaqBpmucZMltx2msRKpLhUyYdbZ9qlyoTItUjlefgKd/pm2aZcNvx2m0SqpIkUeXc7l/rlejSoJVjl+egqd+qmeVZL5rxmKtRLtGjEKQbcN8sVWxRYFPhlipd697qGKfWc1i1GK8RLU4kT6bc8NfqWrJZ69Tq0qfRZVIum2eXsFQyUu8PsQyjDiecb9vpl7JX8lXr0egO4o+vm+hWMBuz1y5P7pBjzyca75YuVnGWLxOwz+eP5JCuGmnUMpX0E/PTLxBojyZWMZgwVfSUMlQxTmgOJ9GvWO8"},{"name":"Festival","kinds":"bbbbbbbbx.xrx.rr","extras":["RISER","CRASH"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTXMxs0WyySLRAjESWd76EtFmoSH5Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFfbmibj6COnWKNYWxje3uRgICAgICAgICAgICBgICAgICAgIB/gX+Bf4CAgICBgIF/gX+Bf4F/gX+BgIB/gX+Bf4F/gX+Bf4F/gX+BXcxu0W2yRrJBikOXd72FsVmoSIBTh1ekg6aEqVObVXhWlYmeiaJunmV6XnBdb2mcjqKMnGGMYG5ifn6SYsVxyHCqU7JLjkuUd7SBrl2jT39Zhl+bhKGFomyYX8Nxym+tSqtJiUqQfLWBsV2kS35YiVufgqaDn26XW8pr0Wi4RbE7kkOPdsOBuFKrQIJRh1OohKuApVGfUnhWk4Wjh6htp2GBWHFYd2ipiqiHo1uUWHVefHabdol2jHOMc4x1inKLdIp3jHaMcY1xj3OPdo1uk3WLcpFyjnOKc45ujW+TcY1uj26Pb5NvkWyQbpNtknGSWs9h1Vy2SLkykDycZsdvwUqxQoNCi1GsfL55uGGlWslRyke6Q8c4lzOlbsFwuE23QZNKmketc7pzs16oU8xo01bEN8I8kTWbbctYvFbLS71CzzmiO5U5vGCrSMxS0UfUQsM0pDiZU8NawFPUPsxazzmwMqE401aw"},{"name":"Sog in die Eins","kinds":"bbbbbbbbxxxxvvvv","extras":["CRASH"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPX4FfcG+Uj5aRmICaYIBeZmCVj5iRmGGTX3Jwl46XkJuPmmORYGphm4+eh51ii15uZJ6PoWOeXnBboIGhkJxhlmFqaJqRnGGbX2tkm5GcXpFfmI+cYJtfjYyaXZpdmIqaXZpemVyYXJpZl16ZW5hamFmYWpxbmFicg5yIm2qZWm9Zi4KaiqFbmlVtWZKBmoabhJ16mFqLX4uAn4ijgaBlkFR1V5qGoImjiKNYnVZ3V5eHpIWqeapWgVN3U5R+qIeqYahTeFJ+VYhnpoCufahPmkZ/Rad3rHitUatEiD+IU7Z2t2rPN6QxjDvIY8tZ1FvM"},{"name":"Stufe um Stufe","kinds":"xxxxrrrrxxrrrrrr","extras":[],"peaks":"XMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp2yZYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp2yZYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp2yZYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFom+VXMxs0WyySLRAjESWeL52omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZXMxs0WyySLRAjESWeL52omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZYcJvyW+rUKxJikyTebZ2omu2cahhqVeQTIVVtHyZ"},{"name":"Bandstopp","kinds":"bbbbbbbbxxxxtttt","extras":[],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPYK9r0HGxU7NGi0KGXL14sXamVZNJeFR9baCEpoanXp9UdlZ2XI+InZChi59vnWl4YXBeb19uZ5qQnZGgjp1vnGJxYWpibGRuapeWno6ji6SPoXmcYHhhaWRtYXFukpGXk5mTmJSak5mSlpCVZ5BiZmFlY2hncnF7e4aFjo2TkpaUl5SWk5eSlJCTiZB9iXB9aHBnaGVpaG5ueHeAgIiHiomMjI6Nj46Qj5CPkJCRj5GQkY+RkJKQkpCSkZKRkpKTkJKQkZCRkJGOkIyOjIyLjIqLiYqIiYeIhoeGhoWGhYWEhYOEg4OCg4KCgYKBgYCL"},{"name":"Schranz-Walze","kinds":"bbbbbbbbxxrrxxrr","extras":["SNARE"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTUc9W0lGoOJw3ilu+iNR+wESYQnBbknC7fLJrlzt9UXdtuJi5daRPgkxqZ4N/mJO7caNhdz9jYY2KqIe3SrVLs1OPTZpZoHS/dNBemEd9W5eEtIe+YJhbelJ7cZqMrm6pYHpmfWmMg5aAjXqZZ4BogWOJiJaAj2ySOs5IvV2pUa9eqWa2U8Ffj1eZcaNwrWeqX4FslmWPWbFQsV2gWKNqqWOnV7FplGCXdppsomyhaox2lWuPT8BMt1yqUaZrqWOmXK1vmV2VcZ5onmaiZ5Jwlm+QT7RSr2CmV55qplynVLFup2eUcpljl2Kja49xjnCQNdJBv1SrRKpYrFitTLNqol+VZKBYnWKhcZRwkmSZaplylW+LdIxuj3OQd4p7iXKMZ59vkmqXcY5zkmuUSblKr1OnTKpXoligWZtsp2iaa5lqlWKYc5BtknKXYp5qmmaSapNrkXGPdI9xkXONeIx2iXiKdod3iHuISLJGsEaxTqpEqVSwU55lp16iaphrmGuXbpNpjnKMSbpYnF6tY65boGOqWZhmlmGcbpdtkW2Xa41zjnOHR8FRsFKtVbRUpVutUpljl2CYaZNqm2qXapFwj3KKS6xYoV6kUq5kn2KrZ5VrlmicbpNukG+ScI1zj3iL"},{"name":"Roll steigt","kinds":"bbbbbbbbrrrrrrrr","extras":["RISER"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTbctr0V2wSZZCjU67erVap0h5VIF+ooOmV5xVdleAcMFuyWKqUJNLi1Wze61foU96WoF+nYOhXZhad12AZ8NyqmGsS4FRine0gq1cllCHXJ2CooWeW5FdeGyQZ8RyqmGtS4JPi3e0gq1cl1GGXZ6DoYSfWpFcd2yRas10sUuuP4tHv3usXKhKiVWhiKJWpFZ2WJuMoX+WbcJyrlKmS45QtHymYKJThlqbhJ9anVl4X5mMnH6TaL9sp02qRo1Sr32qUY5bjoWjhqFZklqQhpx/nHCBZrtuqlGtSoZTtXmqTpFdjYWlg6VWl1mPhqB/nGuAYs9ouUmkQL51t0+mR39opIKkU41VnoWiZ55dcmKLY81ztEuiSqt5qlmgUYJqrX+hV4pUn4ShZ6JeeWOKar9mrkedS7d8pUyUWp6Cp1ahUot3pm2fX4FenXyZY8phrD2SQrVyrUKgVqJ4qlKoTZd1p2OiWINUmnOecsFRuj6XSshTskWYdq1QsXDJQrFHw22wPptOpnOjYbVCvjCNQsJLqUGOe65eqV7DSa86umavRp1Is2+mXMs2uDSYZcpDsUq9bbBZsFrVObM8yE28Q4xHt2esYtBCuyynZ7k+uEuuY7FNw1TSNbk0zDbJQZhMtG21"},{"name":"Langer Sog","kinds":"x.x.xxxxvvvvvvvv","extras":["CRASH"],"peaks":"XMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPYoBhcHGSkpSTloKWY4FiZGKTkpSSlWOSYnFzk5CUk5ePl2WOZGZllpWYiphliWRnZZiVmmWaYWxemoehlJlklGNoapiTmWSYY2lnmI+ZY5BilpGaY5lgjI2ZYJlgl42ZXZdimlqdW5pPmlikVpZOnkCiUaBUm1C2hpCOlW6TYG1ihISYj5ZilV9oXomGl4uWi5F9k2Z9YISFmI+cgZlsh1ZyV4+OoYaxgqpqmVCBV5aDtoGlfpxlfWJqYo6Nm5Sda55ibl9xaXt1nI6di59emFpwW5iGoYeiXaRVeFZwVah/qnymRZFAekija6h0uXLAX4VfcG+Uj5aRmICaYIBeZmCVj5iRmGGTX3Jwl46XkJuPmmORYGphm4+eh51ii15uZJ6PoWOeXnBboIGhkJxhlmFqaJqRnGGbX2tkm5GcXpFfmI+cYJtfjYyaXZpdmIqaXZpemVyYXJpZl16ZW5hamFmYWpxbmFicg5yIm2qZWm9Zi4KaiqFbmlVtWZKBmoabhJ16mFqLX4uAn4ijgaBlkFR1V5qGoImjiKNYnVZ3V5eHpIWqeapWgVN3U5R+qIeqYahTeFJ+VYhnpoCufahPmkZ/Rad3rHitUatEiD+IU7Z2t2rPN6QxjDvIY8tZ1FvM"},{"name":"Datenfehler","kinds":"bbbbbbbbxrx.rxrr","extras":["GLITCH"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTSb9s0GfNNLcylzmgacB0vE+mTW5TcFSii6qJpVKgUnJVlI+mj6Rvo11zVmdZZV+imKiVpFuVWWNcd3eYUbdkyF+4Tbw+k0WbasZ8rl+jT35ahlyeg6KFom+VZcpuz2yzSK9Bi02bca6Aql+jT35ahlyeg6KFom+VQ8Vgz1e/NbQ3ejakfr+GsVqpSn1NjUymgJyAgICAdIx0jHSMdIx0jHSMdIx0jHSMdIx5iICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAbMBiwGK5S61EdEOXfr16omm8c7ZdrEmfSHdIuoCtUr6Hvl+zT6hHdEeRgreCqW+4caxOrUl5SIhLuICsYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPb7llvXa9ULpFmESclbmgvUa6Qm5FbkW0k7iisVqqdLp4ul27TatFeEScgLiUtVOlRltFb1KzlbeVr2KigLhqvYS1U7pFZUWOW7yFs4C9ha9jtEaORopGu4CxU7tnt2y8TbNCZkKVgLmAqlC7cLBatkRaQ3VDvYay"},{"name":"Strom weg","kinds":"xxxxxxxxtttttttt","extras":["DOWNER"],"peaks":"UdVU1FDCN8czmS65Xs5YyEa/QJQ8jUmyd750sUOtRo85vXKyfKxrslGNToJJfl6pfrB8tFiZTntWhHOdX8dsxlm+SrE/kTGbdMpztVKzSI1OkVCsd7B5rk2mTINTonmheqtprlmFU4VRgFylhqeBpliNXnlefHaUWsFkzGjFP7ZEizOZdsd2tlWuQIVGh1Koeq6CsUugSoFSmICle6xupl2BV3dYc2efjKaIpVmLXHFeeXyWXchzxGeySLVCjEOXcblzr1ynUn5Uhl6ig6p8oFWcUX5ZkoaghaNvnGV9XnZfd26YiKCIm2GLYnNigHyRVMxq0Gu0TbNAjUKZdMWCs1yrRH9PglaohaODqVCfVXtZk4WdiKZvnmB9W3RcbmqcjqSKnmCMXnBhfHyUX8NtxG6vUrFJjU2TdbN+sFulT35ZiVuegqSHoleXWXhbk4eahp5zm2d9X3RjcmuZjp+LmmSLZXBnfX2QWsxszmmwRrU+jUWWdL2EtFmqRH5ThVWjhKeDqFSZVXZXmYidi6JwnmV6XXBdcGebj6GOnWKOYGtje3uSYMRvyW+rT6xJiU2SeLWCrl+jUH9ahlufgqKFolqVW3hdlIaaiZxxmWl6Y3JjcGyYjZyMmWaLZm9nfHyPXbZswXCyS65LikKNcLyEtHCoTnlJhVSbhqeFpYCgVohWdlyXjp6LoICda4djdl5wY4KAmpGgjp1immFpYmxkhIOei6SQnmydYG9hbGGKiZeTmZSakphplWFpYWxrgoGRkZeUl4+VdJBldGV4eIqKj46Rj5KQk4yRd4xhd2FjY4aGlJOVkpSGk2KGYWNiZmaNjZOSk46Sio5dllqVXpZglF+TYZJgkmGSYZFikmJjYpJjk2JjY5ORk2ORY4OFk5OUZJNkZGSTk5SUlGSUZGRkZWWVlZWUlWWUZWVlZWVnaJWVlpWWlJVllGVlZWVlZmaUlJaWlpaWlZaFlWWEZWVlZmVmZmdnlpaXl5eWl5aWlZaMlWWLZWVlZWVmZmZmZ2eLi5eXl5eXl5eQnYyghJ+Nm4CdYIBdbV5qXmxga2FrZG1kamVvZI+Ml5OalpuXnZWakpmUmJaZlZmWnI+WkZN9kWV9ZmhmbWRqY2diZmBkY2ZkZmVoZ2pnaWZoZ2hnaWl3d4mJkpKWlpmWmJOXk5WVmJeYlpeWl5aXlpaWlpWWlJWUlZOUkZOPkY6PjY6NjYyNjIyLjIqLiYqJiYiJiIiIiIiIh4iHh4eHhoeGhoWGhIWEhIOEg4OCg4KCgYKBgYCL"},{"name":"Drei gegen vier","kinds":"bbbbbbbbx..x..rr","extras":["CRASH"],"peaks":"VJlamVuWXJRdlF6VXpVflWCVYJZhlmCVlZdhlmGXkZhhkGKYl5hil2KRkplkmWJjYpmZmmmZYmdilpaah6VanV1pYp2XnWKbYWRiiYqbmJtimGFjYpCQmpaak5ZylV9xX5SUl5WXX5VfYGCBgZiWmJSWcZReb16FcMhywGmsQag5ej6SfKt+r1CsUG9Qd1ipiKaGplabVW5am4yjkaFzoGZ6W29fa2ailqGPnl6PXmdifXyfgauCwFCaSIVonICyhbqQp1CQUHJpioCckKCGnFuFY3x8loyTjJqGmlmKW2Zel5CYhZxehVxqa5aQl4iSSrxPn0ukOKZHolGZU6hJnVadVaFenViZjp1cmlydj5xcjl+ck55fml+SkZxmm2BmYJuWnGqbYGdhlpeciKZanV1pYp2XnWKbYWRiioubmJthmWFjYo+QmpaakpZzlV5xX5SUl5WXX5VeYGCAgZiWmJSWcZRdcF6FWNdq32m4Qbo4jTyZdsaFulWuQX5PiFGng6yGrE6cUXVSmoiijKVtoWF5Wm9abGWfkaSQoV6PXWlge3uhjKiOpVyUXWtdmpWclZ2Tm16VXWlqiYiZlpmGl2SFYoKBkJCUkZWLk16MXWBglpWXipZeil9papWSlouTXMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAYcJvyW+rUKxJikyTeLaErV+jT35ahlyeg6KFolqVXHddlIaaiZxxmWl6Y3NjcGyYjZyMmWaLZW9nfHyPfYN9g32EfIN8hHyDfYR9hH2DfYN8hH2DfIN9hHuDfIV8hHyEfIR8hHuEe4V7hHuFfIV7hHyFe4V7hHuEeoV7hnyFeoV7hXuGeoZ7hnqGeYZ6h3mHeod6h3iHeYd4h3aGeId5hnmHeId3hnmIeId4iXiId4l2iHeJW89v0WmwS7c8jD+WeMKCtE6pRYBOiE+kgqqBqmaiWcptymuxSq1KlUeSdbN+sliqSIJTh1mjfa1+o2SdZclt0Gq2UrBHkEqWd8d3sVOoQ4dSjVeoeKh4rGKhWb9szmuwUbRCjUaYcLp0ukqpQIdJiFO1dLB1sV+m"},{"name":"Snare-Wirbel und Stille","kinds":"xxxxrrrrrrrr....","extras":["RISER","SNARE"],"peaks":"XMxs0WyySLRAjESWd76EtFmpR35Uh1ajg6eFp1SZVnZXl4eei6FvnWV5XnFebmibj6COnWKNYWxje3uSYcJvyW+rUKxJikyTeLaDrV+jT35ahlyegqKFolqVXHhdlIeaiZxxmWl6Y3NjcGuYjZyMmWaLZW9nfHyPXMxt0WyySLM/i0OWd76EtFmoSH9Uh1ajg6eFqFSZVXZXloeeiqFvnWV5XnBebmmcj6GOnWGNYmxjfHyRYsNvyW+rT61Ki0uTd7WDrGCkT39Zh12fg6GFoVmWXHddlIeaiZ1ymmh6YXJicWuZjpyLmGWLZW9mfHyPXMxr0W6zSLM/jUSXdr2DtVmoRn5Uh1akhaiFp2yZYsRtyG6tUatHiU2UeraDrF2iT39ahV6cg6KEo2+XX8Nuym6sTK5Hi0qVeLiCrl+kT3xag1yfgqGFoHCVZMFyyW6sUK1Jh0yUebWEr16kTn5ahFyfhKWEo2+VXc1r0G20SbNCjEOYeL+Ds1irRnxSh1elf6aFpWuZZMBxxmyrS61Lh0uReriCslqhTHxZh1ieg6OEn26XYcNzyHGtTa5EikaSd7Z9rV2nTHxahlugg6WDoW2WYsJryW6tUa5EikuPerqGs16iSn9YhVmdg6OBp26XYNNs02W7Sbs8kD+eecB+rlKtRYBPh1WlgKmDpWuaXsJvx2qtSapHhUiQdbh9rVmjT31Zj1+lg6WAo2mXW7xly2SzSrZGk0aVeL18rV2nSX9VgVijgaJ+oGueZcpwy2qwUKtHjEeTdr56sFyrTYNUiVafgKWAqGmXWsxkzWW3SbhEijibc798vFSuR31QjFGmg6l+rGucTshmx266Sao9ikqbebd8rVeiQ4RVglCfgKmCpmugX8BzyGeySr48ij+YccB2tVyrQoZQilisfKZ/pWqhYLpjzFa4RbQ9iT+bcbh5sFutRYVQiVKlfq96q2edYZ9cmmOZaJdfmmiXbZ1sl2uWb5RpkWWWbZhtkGiSb5FtjmuRaZBwlGyRbpVukGyRWp5llmaaYppmlWiWWKZYo2ekYaFcoGaaaJdknWqbaZdml2egapZlnGmWXqFhomOWa5lnlmicZ5xrk2mTbpRtlm+VZ5hplW2RTbRZpVmgZKZno1ucYqJkm12aZpdqn2CbZJ1pmmqaXrFeo2OgYqVjqGOaZJ1ommqWZp5on2aUaZdnm2igP8VOrlusU6peql6nXqZRqGGgW55goF2gZKBimmefUqxWuFKhY6FPpVmaYKFhpV+kZZ1lpVugZ51imWiU"}]}, $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)');
+const lies = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const fills = DATA.fills.map(f => ({ ...f, peaks: lies(f.peaks) })), BILDER = 14, TAKT = 1.6;
+const farbe = { b: '#767e86', x: '#f4f6f8', r: '#ff4f5b', v: '#ffd23a', t: '#39d9e0' };
+const extra = { RISER: '#33c27a', SNARE: '#ff9430', CRASH: '#ffd23a', IMPACT: '#ff4f5b', DOWNER: '#5b93ff', ZAP: '#a877ff', GLITCH: '#39d9e0', SIRENE: '#ff6fb5' };
+let jetzt = 0, seite = 5, reihe = [];
+
+// ---- screen
+const c = $('welle'), g = c.getContext('2d');
+function male(kopf = -1) {
+ const q = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q);
+ if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+ const f = fills[jetzt], p = f.peaks, n = p.length / 2, je = n / 16, hub = h * .47 / 100, spalte = w / n, laut = i => Math.min(100, Math.abs(p[i] - 128));
+ g.clearRect(0, 0, w, h);
+ for (let s = 0; s < 16; ++s) {
+  const art = f.kinds[s], x0 = Math.round(w * s / 16);
+  if (s) { g.fillStyle = s % 4 ? '#ffffff12' : '#ffffff2e'; g.fillRect(x0, 0, q, h); }
+  if (art === '.') continue;
+  g.fillStyle = farbe[art];
+  for (let k = s * je; k < (s + 1) * je; ++k) { const o = laut(2 * k + 1) * hub + q, u = laut(2 * k) * hub + q; g.fillRect(k * spalte, h / 2 - o, Math.max(q, spalte + .4), o + u); }
+  g.fillStyle = '#050607'; g.fillRect(x0, 0, 2 * q, h);
+ }
+ if (kopf >= 0) { g.fillStyle = '#fff'; g.fillRect(kopf * w - q, 0, 2.5 * q, h); }
+}
+function zeige(k) {
+ jetzt = k; const f = fills[k];
+ $('titel').textContent = f.name;
+ const ab = f.kinds.lastIndexOf('b') + 1;
+ $('spur').innerHTML = (ab ? `<b style="flex:${ab / 16 * 100} 0 0"></b>` : '') + `<span style="flex:${(16 - ab) / 16 * 100} 0 0;display:flex;gap:.35rem;min-width:0">${f.extras.map(e => `<i style="background:${extra[e]}">${e}</i>`).join('')}</span>`;
+ male();
+}
+
+// ---- die: the plugin's own pictures, 14 per roll
+const streifen = k => `url(material/wurf${k}.webp)`;
+function rolle() {
+ seite = 1 + (seite + Math.floor(Math.random() * 5)) % 6; const b = $('bild'), von = performance.now(), bild = `url(material/wurf${seite}.webp)`;
+ b.style.backgroundImage = bild;
+ if (still.matches) return;
+ const wurf = rolle.nr = (rolle.nr || 0) + 1;
+ (function schritt(t) {
+  if (wurf !== rolle.nr) return;
+  const x = Math.min(1, Math.max(0, (t - von) / 620)), k = Math.min(BILDER - 1, Math.floor((1 - (1 - x) ** 1.7) * BILDER));
+  b.style.backgroundPosition = `${k / (BILDER - 1) * 100}% 0`;
+  if (x < 1) requestAnimationFrame(schritt);
+ })(von);
+}
+$('bild').style.backgroundImage = streifen(5);
+addEventListener('load', () => setTimeout(() => [1, 2, 3, 4, 6].forEach(k => new Image().src = `material/wurf${k}.webp`), 300));
+
+// ---- sound: one bar of beat, one bar with the fill, and so on; a roll puts its fill into the very next bar
+let ton, summe, spielt = false, uhr, naechster, wasNun, plan = [], quellen = [], beat, druck = 0;
+const lager = {};
+const hole = name => lager[name] ??= fetch(`material/${name}.flac`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ton.decodeAudioData(b)).catch(e => { delete lager[name]; throw e; });
+function lege(puffer, wann, ab, fill) {
+ const q = ton.createBufferSource(); q.buffer = puffer; q.connect(summe); q.start(wann, ab); quellen.push(q);
+ q.onended = () => quellen = quellen.filter(x => x !== q);
+ plan.push({ von: wann - ab, bis: wann - ab + TAKT, fill }); plan = plan.slice(-4);
+}
+function planer() {
+ while (naechster < ton.currentTime + .2) {
+  if (wasNun) lege(wasNun.puffer, naechster, 0, wasNun.k); else lege(beat, naechster, 0, -1);
+  wasNun = wasNun ? null : letzter; naechster += TAKT;
+ }
+}
+let letzter = null;
+function stopp() {
+ spielt = false; ++druck; clearInterval(uhr); $('stopp').hidden = true; $('lage').textContent = 'So klingt der letzte Takt';
+ if (summe) { const s = summe; s.gain.setTargetAtTime(0, ton.currentTime, .015); quellen.forEach(q => q.stop(ton.currentTime + .1)); }
+ quellen = []; plan = []; wasNun = letzter = null; stottern(-1); male();
+}
+$('stopp').addEventListener('click', stopp);
+$('wuerfel').addEventListener('click', async () => {
+ if (!reihe.length) reihe = fills.map((_, k) => k).filter(k => k !== jetzt).sort(() => Math.random() - .5);
+ const k = reihe.pop(), nr = ++druck;
+ rolle(); zeige(k);
+ try {
+  ton ??= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+  await ton.resume();
+  const [b, f] = await Promise.all([hole('beat'), hole('f' + k)]);
+  if (nr !== druck) return;
+  beat = b; letzter = wasNun = { puffer: f, k };
+  if (reihe.length) hole('f' + reihe.at(-1)).catch(() => {});
+  if (spielt) return;
+  spielt = true; $('stopp').hidden = false;
+  summe = ton.createGain(); summe.gain.value = .5; summe.connect(ton.destination);   // quiet first
+  const an = ton.currentTime + .05; lege(beat, an, TAKT / 2, -1); naechster = an + TAKT / 2;   // two beats of beat, then the fill
+  planer(); uhr = setInterval(planer, 50); requestAnimationFrame(lauf);
+ } catch { stopp(); $('titel').textContent = 'Der Ton lässt sich gerade nicht laden. Bitte noch einmal versuchen.'; }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && spielt) stopp(); });
+
+// The name stutters with the slices of the fill
+const echos = [...$('name').children];
+let zuletzt = -2;
+function stottern(s) {
+ if (s > 0) s -= s % 2;   // eighths only: faster would be more than three flashes a second
+ if (s === zuletzt || still.matches) return; zuletzt = s;
+ const art = s < 0 ? 'b' : fills[jetzt].kinds[s], hart = 'rvt'.includes(art), an = s / 2 % 3;
+ echos.forEach((e, k) => { e.style.color = hart && k === an ? farbe[art] : ''; e.style.opacity = art === '.' ? .14 : hart ? (k === an ? 1 : .16) : ''; });
+}
+function lauf() {
+ if (!spielt) return;
+ const t = ton.currentTime, p = plan.find(x => t >= x.von && t < x.bis);
+ if (p) {
+  const x = (t - p.von) / TAKT, imFill = p.fill === jetzt;
+  $('lage').textContent = imFill ? 'Fill läuft' : 'Beat läuft, Fill kommt';
+  male(imFill ? x : -1); stottern(imFill ? Math.floor(x * 16) : -1);
+ }
+ requestAnimationFrame(lauf);
+}
+new ResizeObserver(() => male()).observe(c);
+zeige(0);
+</script>
+</body>
+</html>
